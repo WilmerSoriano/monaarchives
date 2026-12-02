@@ -150,3 +150,12 @@ and update how URL is displayed to user.
 
 - Next update: Need to add Docker to compile and run Frontend, Backend, and Database.
 Might need to add a new feature to displayed which bookmark was last clicked (recently visited)
+
+> November 17, 2026 - Small adjustment
+- I created new feature to look up "Recently read" button that display
+most recently read based on the website clicked date.
+- Fixed Rating button to left margin for better view.
+
+- The next step is of course to add Docker to run my platform, however
+testing is required for both backend and frontend. Which will be next in this process.
+- Addressing who will be in charge of all platform connection.
