@@ -159,3 +159,6 @@ most recently read based on the website clicked date.
 - The next step is of course to add Docker to run my platform, however
 testing is required for both backend and frontend. Which will be next in this process.
 - Addressing who will be in charge of all platform connection.
+
+> December 2, 2026 - creating a set of Unit Test
+- Started to work with Mockito and JUnit testing. Now that I understand how Junit works. I am hopping to finish implementation in a day.
