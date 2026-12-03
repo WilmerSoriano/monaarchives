@@ -6,10 +6,10 @@ import com.monaarchives.bookmark.domain.entity.BookmarkStatus;
 /*
     A list of possible data to be tested
 */
-public final class TestData {
-    private TestData(){}
+public final class TestSampleData {
+    private TestSampleData(){}
 
-    public static CreateBookmarkRequest createBookmarkRequest1(){
+    public static CreateBookmarkRequest createBookmarkRequestA(){
         return new CreateBookmarkRequest(
             "Test", 
             1, 
