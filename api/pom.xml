@@ -44,7 +44,7 @@
 
 	<!--code source-->
 	<scm>
-		<connection>scm:git:git://github.com/WilmerSoriano/monaarchives.git</connection>
+		<connection>scm:git:https://github.com/WilmerSoriano/monaarchives.git</connection>
 		<developerConnection>scm:git:ssh://github.com/WilmerSoriano/monaarchives.git</developerConnection>
 		<tag>HEAD</tag>
     	<url>https://github.com/WilmerSoriano/monaarchives.git</url>
@@ -123,15 +123,52 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- H2 In-Memory Database for Testing -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+
 	</dependencies>
 
-	<!--Maven plug in-->
+
+
+	<!--====== Maven plug in ============-->
 	<build>
 		<plugins>
+
+			<!-- Spring Boot Plugin -->
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
+
+			<!-- Resolve Mockito JAR location (JDK depricated Mockito, now Mockito is an agent build)-->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<version>3.8.1</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- Configure Mockito as Java Agent -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.5.4</version>
+					<configuration>
+						<argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+					</configuration>
+			</plugin>
+
 		</plugins>
 	</build>
 
