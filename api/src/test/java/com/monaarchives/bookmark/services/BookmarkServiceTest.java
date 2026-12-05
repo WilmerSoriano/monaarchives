@@ -30,25 +30,55 @@ public class BookmarkServiceTest {
     @InjectMocks // Injects the Mock dependencies this class needs (which is just Repository)
     private BookmarkServiceImpl bookmarkService;
 
-    @Nested
-    @DisplayName ("Create Bookmarks Tests Only")
+    @Nested // Help us find nested classes
+    @DisplayName ("Create Bookmarks Service")
     class CreateBookmarkTest{
+        
+        // 1. Given - some input
+        CreateBookmarkRequest createBookmarkRequestA = TestSampleData.createBookmarkRequestA();
+        
         @Test
         void testCreateBookmarkSuccessfully(){
-            // Given - some input
-            CreateBookmarkRequest createBookmarkRequestA = TestSampleData.createBookmarkRequestA();
+            System.out.println("=== Testing Creating Bookmark ===");
             
-            // When - executing this logic
+            // 2. When - executing this logic
             when(bookmarkRepository.save(any(Bookmark.class))).thenAnswer(invocation -> invocation.getArgument(0)); // Note: When createBookmark method is executed and reaches 'return BookmarkRepository', we need to tell Mockito what it should return.
             final Bookmark bookSampleA = bookmarkService.createBookmark(createBookmarkRequestA);
 
-            // Then - expect this result
+            // 3. Then - expect this result
             assertNotNull(bookSampleA);
-            assertNull(bookSampleA.getId()); // The ID is provided by Database NOT user.
-
-            //HERE MORE
-
             verify(bookmarkRepository).save(any(Bookmark.class)); // verifies we actually called bookmarkRepository
+        }
+
+        @Test 
+        void testCreateBookmarkValuesAreTrue(){
+            System.out.println("=== Checking results ===");
+
+            when(bookmarkRepository.save(any(Bookmark.class))).thenAnswer(invocation -> invocation.getArgument(0));
+            final Bookmark bookSampleA = bookmarkService.createBookmark(createBookmarkRequestA);
+            
+            // A UUID is provided by the Database, NOT the user.
+            assertNull(bookSampleA.getId());
+
+            // User result should display.
+            assertEquals(createBookmarkRequestA.title(), bookSampleA.getTitle());
+            System.out.println("|Title: " + bookSampleA.getTitle());
+            assertEquals(createBookmarkRequestA.chapter(), bookSampleA.getChapter());
+            System.out.println("|Chapter: " + bookSampleA.getChapter());
+            assertEquals(createBookmarkRequestA.status(), bookSampleA.getStatus());
+            System.out.println("|Status: " + bookSampleA.getStatus());
+            assertEquals(createBookmarkRequestA.dns(), bookSampleA.getDns());
+            System.out.println("|DNS: " + bookSampleA.getDns());
+            assertEquals(createBookmarkRequestA.url(), bookSampleA.getUrl());
+            System.out.println("|URL: " + bookSampleA.getUrl());
+            assertEquals(createBookmarkRequestA.rating(), bookSampleA.getRating());
+            System.out.println("|Rating: " + bookSampleA.getRating());
+
+            // The date is provided by service.
+            assertNotNull(bookSampleA.getDateCreated());
+            assertNotNull(bookSampleA.getDateUpdated());
+            assertNotNull(bookSampleA.getDateLastClicked());
+            System.out.println("|Date created: " + bookSampleA.getDateCreated());
         }
     }
 }
