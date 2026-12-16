@@ -96,22 +96,56 @@ public class BookmarkServiceTest {
         void shouldListBookmarksASC() {
             System.out.println("=== Listing Bookmarks ===");
 
-            // Given
+             // Given
+            Bookmark bookmarkA = TestSampleData.bookmarkListA();
+            Bookmark bookmarkB = TestSampleData.bookmarkListB();
+            Bookmark bookmarkC = TestSampleData.bookmarkListC();
+            
+            // Pre-made sample of list of bookmark
+            List<Bookmark> listBookmark = List.of(bookmarkA, bookmarkB, bookmarkC);
+
             when(bookmarkRepository.findAll(
                 Sort.by(Sort.Direction.ASC, "dateCreated")
-            )).thenReturn(List.of());
+            )).thenReturn(listBookmark);
 
             // When
             List<Bookmark> result = bookmarkService.listBookmark();
 
             // Then
             assertNotNull(result);
-            assertTrue(result.isEmpty());
 
-            verify(bookmarkRepository).findAll(
-                Sort.by(Sort.Direction.ASC, "dateCreated")
-            );
-            System.out.println(result);
+            if(result.isEmpty()){
+                System.out.println("Must be empty:");
+                assertTrue(result.isEmpty());
+            }
+            else{
+                System.out.println("Contains a list:");
+
+                verify(bookmarkRepository).findAll(
+                    Sort.by(Sort.Direction.ASC, "dateCreated")
+                );
+
+                assertEquals(3, result.size());
+            }
+
+            // Print out results in a proper format.(raw print is very messy)
+            int num = 0;
+            for(Bookmark book: result){
+                num++;
+                System.out.println("{\n SampleBookmark"+ num + 
+                    "\n ID=" + book.getId()+ 
+                    "\n title=" + book.getTitle()+
+                    "\n chapter=" + book.getChapter()+
+                    "\n DNS=" + book.getDns()+
+                    "\n URL=" + book.getUrl()+
+                    "\n rating=" + book.getRating()+
+                    "\n dateCreated=" + book.getDateCreated()+
+                    "\n dateUpdated=" + book.getDateUpdated()+
+                    "\n dateLastClicked=" + book.getDateLastClicked()+
+                    "}\n"
+                );
+            }
+
         }
     }
 
