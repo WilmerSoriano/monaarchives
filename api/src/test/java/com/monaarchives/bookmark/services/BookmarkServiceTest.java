@@ -5,6 +5,8 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -18,7 +20,11 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import com.monaarchives.bookmark.TestSampleData;
 import com.monaarchives.bookmark.domain.CreateBookmarkRequest;
+import com.monaarchives.bookmark.domain.PatchBookmarkRequest;
+import com.monaarchives.bookmark.domain.UpdateBookmarkRequest;
 import com.monaarchives.bookmark.domain.entity.Bookmark;
+import com.monaarchives.bookmark.domain.entity.BookmarkStatus;
+import com.monaarchives.bookmark.exception.BookmarkNotFoundExeception;
 import com.monaarchives.bookmark.repository.BookmarkRepository;
 import com.monaarchives.bookmark.service.impl.BookmarkServiceImpl;
 
@@ -146,6 +152,141 @@ public class BookmarkServiceTest {
                 );
             }
 
+        }
+    }
+
+    @Nested
+    @DisplayName("Update Bookmark Service")
+    class UpdateBookmarkTest {
+
+        @Test
+        void shouldUpdateBookmarkSuccessfully() {
+            System.out.println("=== Bookmark Updated ===");
+
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+            Bookmark bookmark = TestSampleData.bookmarkListA();
+
+            UpdateBookmarkRequest request = new UpdateBookmarkRequest(
+                "Updated Title",
+                99,
+                BookmarkStatus.AXED,
+                "updated-domain.com",
+                "https://updated-domain.com",
+                4
+            );
+            
+            // For testing purpose, ID we placed a random ID letting Spring know it should return this result.
+            when(bookmarkRepository.findById(bookmarkId))// They are not related nor is it correct, Spring expect an ID.
+                .thenReturn(Optional.of(bookmark));
+
+            when(bookmarkRepository.save(any(Bookmark.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+            // When
+            Bookmark result = bookmarkService.updateBookmark(bookmarkId, request);
+
+            // Then
+            assertEquals("Updated Title", result.getTitle());
+            System.out.println(" | " + result.getTitle());
+            assertEquals(99, result.getChapter());
+            System.out.println(" | " + result.getChapter());
+            assertEquals(BookmarkStatus.AXED, result.getStatus());
+            System.out.println(" | " + result.getStatus());
+            assertEquals("updated-domain.com", result.getDns());
+            System.out.println(" | " + result.getDns());
+            assertEquals("https://updated-domain.com", result.getUrl());
+            System.out.println(" | " + result.getUrl());
+            assertEquals(4, result.getRating());
+            System.out.println(" | " + result.getRating());
+            assertNotNull(result.getDateUpdated());
+            System.out.println(" | " + result.getDateUpdated());
+
+            verify(bookmarkRepository).findById(bookmarkId);
+            verify(bookmarkRepository).save(bookmark);
+        }
+
+        @Test
+        void shouldThrowExceptionWhenBookmarkDoesNotExist() {
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+
+            UpdateBookmarkRequest request = new UpdateBookmarkRequest(
+                "Updated Title",
+                99,
+                TestSampleData.bookmarkListA().getStatus(),
+                "updated-domain.com",
+                "https://updated-domain.com",
+                4
+            );
+
+            when(bookmarkRepository.findById(bookmarkId))
+                .thenReturn(Optional.empty());
+
+            // When
+            BookmarkNotFoundExeception exception = assertThrows(
+                BookmarkNotFoundExeception.class,
+                () -> bookmarkService.updateBookmark(bookmarkId, request)
+            );
+
+            //Then
+            assertEquals(bookmarkId, exception.getId());
+
+            verify(bookmarkRepository).findById(bookmarkId);
+            verify(bookmarkRepository, never()).save(any(Bookmark.class));
+        }
+    }
+
+    @Nested
+    @DisplayName("Patch Bookmark Service")
+    class PatchBookmarkTest {
+
+        @Test
+        void shouldUpdateOnlySelectedFields() {
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+            Bookmark bookmark = TestSampleData.bookmarkListA();
+
+            String originalDns = bookmark.getDns();
+            Integer originalChapter = bookmark.getChapter();
+            Integer originalRating = bookmark.getRating();
+
+            PatchBookmarkRequest request = new PatchBookmarkRequest(
+                "Patched Title",
+                null,
+                null,
+                null,
+                "https://patched-url.com",
+                null
+            );
+
+            when(bookmarkRepository.findById(bookmarkId))
+                .thenReturn(Optional.of(bookmark));
+
+            when(bookmarkRepository.save(any(Bookmark.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+            // When
+            Bookmark result = bookmarkService.patchBookmark(bookmarkId, request);
+
+            // Then
+            assertEquals("Patched Title", result.getTitle());
+            System.out.println(" | " + result.getTitle());
+            assertEquals("https://patched-url.com", result.getUrl());
+            System.out.println(" | " + result.getUrl());
+
+            // These fields should remain unchanged.
+            assertEquals(originalDns, result.getDns());
+            System.out.println(" | " + result.getDns());
+            assertEquals(originalChapter, result.getChapter());
+            System.out.println(" | " + result.getChapter());
+            assertEquals(originalRating, result.getRating());
+            System.out.println(" | " + result.getRating());
+
+            assertNotNull(result.getDateUpdated());
+
+            verify(bookmarkRepository).findById(bookmarkId);
+            verify(bookmarkRepository).save(bookmark);
         }
     }
 
