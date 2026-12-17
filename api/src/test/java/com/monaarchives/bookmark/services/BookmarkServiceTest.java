@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -288,4 +289,45 @@ public class BookmarkServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("Patch-Update Last Clicked Service")
+    class PatchVisitedBookmarkTest {
+
+        @Test
+        void shouldUpdateLastClickedTimestamp() {
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+            Bookmark bookmark = TestSampleData.bookmarkListA();
+
+            Instant originalDate = bookmark.getDateLastClicked();
+            Instant beforeUpdate = Instant.now();
+
+            when(bookmarkRepository.findById(bookmarkId))
+                .thenReturn(Optional.of(bookmark));
+
+            when(bookmarkRepository.save(any(Bookmark.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+            // When
+            Bookmark result = bookmarkService.patchVisitedBookmark(bookmarkId);
+
+            Instant afterUpdate = Instant.now();
+
+            // Then
+            System.out.println("Checking results...");
+            assertNotNull(result.getDateLastClicked());
+
+            System.out.println(" | Result=" + result.getDateLastClicked());
+
+            assertTrue(result.getDateLastClicked().isAfter(originalDate));
+            System.out.println(" | original=" + originalDate);
+            assertFalse(result.getDateLastClicked().isBefore(beforeUpdate));
+            System.out.println(" | before=" + beforeUpdate);
+            assertFalse(result.getDateLastClicked().isAfter(afterUpdate));
+            System.out.print(" | after=" + afterUpdate);
+
+            verify(bookmarkRepository).findById(bookmarkId);
+            verify(bookmarkRepository).save(bookmark);
+        }
+    }
 }
