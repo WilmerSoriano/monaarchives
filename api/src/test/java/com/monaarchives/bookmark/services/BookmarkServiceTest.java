@@ -48,8 +48,6 @@ public class BookmarkServiceTest {
         
         @Test
         void testCreateBookmarkSuccessfully(){
-            System.out.println("=== Creating Bookmark ===");
-            
             // 2. When - executing this logic
             when(bookmarkRepository.save(
                 any(Bookmark.class) // Note: When createBookmark method is executed and reaches 'return BookmarkRepository', we need to tell Mockito what it should return.
@@ -63,7 +61,7 @@ public class BookmarkServiceTest {
 
         @Test 
         void testCreateBookmarkValuesAreTrue(){
-            System.out.println("=== Checking results ===");
+            System.out.println("Checking results...");
 
             when(bookmarkRepository.save(
                 any(Bookmark.class)
@@ -100,7 +98,6 @@ public class BookmarkServiceTest {
     class ListBookmarkTest{
         @Test 
         void shouldListBookmarksASC() {
-            System.out.println("=== Listing Bookmarks ===");
 
              // Given
             Bookmark bookmarkA = TestSampleData.bookmarkListA();
@@ -125,7 +122,7 @@ public class BookmarkServiceTest {
                 assertTrue(result.isEmpty());
             }
             else{
-                System.out.println("Contains a list:");
+                System.out.println("Contains a list...");
 
                 verify(bookmarkRepository).findAll(
                     Sort.by(Sort.Direction.ASC, "dateCreated")
@@ -161,7 +158,6 @@ public class BookmarkServiceTest {
 
         @Test
         void shouldUpdateBookmarkSuccessfully() {
-            System.out.println("=== Bookmark Updated ===");
 
             // Given
             UUID bookmarkId = UUID.randomUUID();
@@ -187,6 +183,7 @@ public class BookmarkServiceTest {
             Bookmark result = bookmarkService.updateBookmark(bookmarkId, request);
 
             // Then
+            System.out.println("Checking results...");
             assertEquals("Updated Title", result.getTitle());
             System.out.println(" | " + result.getTitle());
             assertEquals(99, result.getChapter());
@@ -270,6 +267,7 @@ public class BookmarkServiceTest {
             Bookmark result = bookmarkService.patchBookmark(bookmarkId, request);
 
             // Then
+            System.out.println("Checking results...");
             assertEquals("Patched Title", result.getTitle());
             System.out.println(" | " + result.getTitle());
             assertEquals("https://patched-url.com", result.getUrl());
