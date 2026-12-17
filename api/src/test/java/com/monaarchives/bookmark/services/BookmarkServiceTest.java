@@ -290,7 +290,7 @@ public class BookmarkServiceTest {
     }
 
     @Nested
-    @DisplayName("Patch-Update Last Clicked Service")
+    @DisplayName("Patch-Update Last Clicked Date Service")
     class PatchVisitedBookmarkTest {
 
         @Test
@@ -328,6 +328,23 @@ public class BookmarkServiceTest {
 
             verify(bookmarkRepository).findById(bookmarkId);
             verify(bookmarkRepository).save(bookmark);
+        }
+    }
+
+    @Nested
+    @DisplayName("Delete Bookmark Service")
+    class DeleteBookmarkTest {
+
+        @Test
+        void shouldDeleteBookmarkSuccessfully() {
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+
+            // When
+            bookmarkService.deleteBookmark(bookmarkId);
+
+            // Then
+            verify(bookmarkRepository).deleteById(bookmarkId);
         }
     }
 }
