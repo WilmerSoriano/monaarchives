@@ -44,6 +44,6 @@ public class GlobalExceptionHandler {
 
         ErrorDto errorDto = new ErrorDto(errorMessage);
 
-        return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(errorDto, HttpStatus.NOT_FOUND);
     }
 }
