@@ -3,6 +3,7 @@ package com.monaarchives.bookmark;
 import java.time.Instant;
 
 import com.monaarchives.bookmark.domain.CreateBookmarkRequest;
+import com.monaarchives.bookmark.domain.dto.BookmarkDto;
 import com.monaarchives.bookmark.domain.entity.Bookmark;
 import com.monaarchives.bookmark.domain.entity.BookmarkStatus;
 import java.util.UUID;
@@ -86,6 +87,21 @@ public final class TestSampleData {
             dateCreated,
             dateUpdated,
             dateLastClicked            
+        );
+    }
+    
+    public BookmarkDto createSampleBookmarkDto(Bookmark bookmark) {
+        return new BookmarkDto(
+            bookmark.getId(),
+            bookmark.getTitle(),
+            bookmark.getChapter(),
+            bookmark.getStatus(),
+            bookmark.getDns(),
+            bookmark.getUrl(),
+            bookmark.getRating(),
+            bookmark.getDateCreated(),
+            bookmark.getDateUpdated(),
+            bookmark.getDateLastClicked()
         );
     }
 }
