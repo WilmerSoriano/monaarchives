@@ -90,7 +90,7 @@ public final class TestSampleData {
         );
     }
     
-    public BookmarkDto createSampleBookmarkDto(Bookmark bookmark) {
+    public static BookmarkDto createSampleBookmarkDto(Bookmark bookmark) {
         return new BookmarkDto(
             bookmark.getId(),
             bookmark.getTitle(),
