@@ -15,7 +15,14 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class TestSampleData {
     private TestSampleData(){}
 
-    public static CreateBookmarkRequest createBookmarkRequestA(){
+    // Unrelated to Bookmark function API. I need to create a method to create random offset of timestamps for each sample 
+    public static Instant randomInstantDate() {
+        long randomSeconds = ThreadLocalRandom.current().nextLong(0, 365 * 24 * 60 * 60);
+        return Instant.now().minusSeconds(randomSeconds);
+    }
+
+    // =========== CreateBookmarkRequest ===========
+    public static CreateBookmarkRequest createBookmarkRequestSampleA(){
         return new CreateBookmarkRequest(
             "Test", 
             1, 
@@ -26,14 +33,19 @@ public final class TestSampleData {
         );
     }
 
-    // Unrelated to Bookmark function API. I need to create a method to create random offset of timestamps for each sample 
-    public static Instant randomInstantDate() {
-    long randomSeconds = ThreadLocalRandom.current().nextLong(0, 365 * 24 * 60 * 60);
-    return Instant.now().minusSeconds(randomSeconds);
-}
+    public static CreateBookmarkRequest createBookmarkRequestSampleB(){
+        return new CreateBookmarkRequest(
+            "TestingDto", 
+            1, 
+            BookmarkStatus.COMPLETED, 
+            "testingdto", 
+            "www.testingdto.com", 
+            3
+        );
+    }
 
-
-    public static Bookmark bookmarkListA() {
+    // =========== Bookmark Sample ===========
+    public static Bookmark bookmarkSampleA() {
         Instant dateCreated = randomInstantDate();
         Instant dateUpdated = randomInstantDate();
         Instant dateLastClicked = randomInstantDate();
@@ -52,7 +64,7 @@ public final class TestSampleData {
         );
     }
 
-    public static Bookmark bookmarkListB() {
+    public static Bookmark bookmarkSampleB() {
         Instant dateCreated = randomInstantDate();
         Instant dateUpdated = Instant.now();
         Instant dateLastClicked = randomInstantDate();
@@ -71,7 +83,7 @@ public final class TestSampleData {
         );
     }
 
-    public static Bookmark bookmarkListC() {
+    public static Bookmark bookmarkSampleC() {
         Instant dateCreated = Instant.now();
         Instant dateUpdated = Instant.now();
         Instant dateLastClicked = Instant.now();
@@ -89,8 +101,28 @@ public final class TestSampleData {
             dateLastClicked            
         );
     }
+
+    // Same as Bookmark request Sample B
+    public static Bookmark bookmarkSampleD() {
+        Instant dateCreated = Instant.now();
+        Instant dateUpdated = Instant.now();
+        Instant dateLastClicked = Instant.now();
+
+        return new Bookmark(
+            UUID.randomUUID(),
+            "TestingDto", 
+            1, 
+            BookmarkStatus.COMPLETED, 
+            "testingdto", 
+            "www.testingdto.com", 
+            3,
+            dateCreated,
+            dateUpdated,
+            dateLastClicked            
+        );
+    }
     
-    public static BookmarkDto createSampleBookmarkDto(Bookmark bookmark) {
+    public static BookmarkDto createBookmarkDto(Bookmark bookmark) {
         return new BookmarkDto(
             bookmark.getId(),
             bookmark.getTitle(),

@@ -45,7 +45,7 @@ public class BookmarkServiceTest {
     class CreateBookmarkTest{
         
         // 1. Given - some input
-        CreateBookmarkRequest createBookmarkRequestA = TestSampleData.createBookmarkRequestA();
+        CreateBookmarkRequest createBookmarkRequestSampleA = TestSampleData.createBookmarkRequestSampleA();
         
         @Test
         void testCreateBookmarkSuccessfully(){
@@ -53,7 +53,7 @@ public class BookmarkServiceTest {
             when(bookmarkRepository.save(
                 any(Bookmark.class) // Note: When createBookmark method is executed and reaches 'return BookmarkRepository', we need to tell Mockito what it should return.
             )).thenAnswer(invocation -> invocation.getArgument(0));
-            final Bookmark bookSampleA = bookmarkService.createBookmark(createBookmarkRequestA);
+            final Bookmark bookSampleA = bookmarkService.createBookmark(createBookmarkRequestSampleA);
 
             // 3. Then - expect this result
             assertNotNull(bookSampleA);
@@ -67,23 +67,23 @@ public class BookmarkServiceTest {
             when(bookmarkRepository.save(
                 any(Bookmark.class)
             )).thenAnswer(invocation -> invocation.getArgument(0));
-            final Bookmark bookSampleA = bookmarkService.createBookmark(createBookmarkRequestA);
+            final Bookmark bookSampleA = bookmarkService.createBookmark(createBookmarkRequestSampleA);
             
             // A UUID is provided by the Database, NOT the user.
             assertNull(bookSampleA.getId());
 
             // User result should display.
-            assertEquals(createBookmarkRequestA.title(), bookSampleA.getTitle());
+            assertEquals(createBookmarkRequestSampleA.title(), bookSampleA.getTitle());
             System.out.println("   |Title: " + bookSampleA.getTitle());
-            assertEquals(createBookmarkRequestA.chapter(), bookSampleA.getChapter());
+            assertEquals(createBookmarkRequestSampleA.chapter(), bookSampleA.getChapter());
             System.out.println("   |Chapter: " + bookSampleA.getChapter());
-            assertEquals(createBookmarkRequestA.status(), bookSampleA.getStatus());
+            assertEquals(createBookmarkRequestSampleA.status(), bookSampleA.getStatus());
             System.out.println("   |Status: " + bookSampleA.getStatus());
-            assertEquals(createBookmarkRequestA.dns(), bookSampleA.getDns());
+            assertEquals(createBookmarkRequestSampleA.dns(), bookSampleA.getDns());
             System.out.println("   |DNS: " + bookSampleA.getDns());
-            assertEquals(createBookmarkRequestA.url(), bookSampleA.getUrl());
+            assertEquals(createBookmarkRequestSampleA.url(), bookSampleA.getUrl());
             System.out.println("   |URL: " + bookSampleA.getUrl());
-            assertEquals(createBookmarkRequestA.rating(), bookSampleA.getRating());
+            assertEquals(createBookmarkRequestSampleA.rating(), bookSampleA.getRating());
             System.out.println("   |Rating: " + bookSampleA.getRating());
 
             // The date is provided by service.
@@ -101,9 +101,9 @@ public class BookmarkServiceTest {
         void shouldListBookmarksASC() {
 
              // Given
-            Bookmark bookmarkA = TestSampleData.bookmarkListA();
-            Bookmark bookmarkB = TestSampleData.bookmarkListB();
-            Bookmark bookmarkC = TestSampleData.bookmarkListC();
+            Bookmark bookmarkA = TestSampleData.bookmarkSampleA();
+            Bookmark bookmarkB = TestSampleData.bookmarkSampleB();
+            Bookmark bookmarkC = TestSampleData.bookmarkSampleC();
             
             // Pre-made sample of list of bookmark
             List<Bookmark> listBookmark = List.of(bookmarkA, bookmarkB, bookmarkC);
@@ -162,7 +162,7 @@ public class BookmarkServiceTest {
 
             // Given
             UUID bookmarkId = UUID.randomUUID();
-            Bookmark bookmark = TestSampleData.bookmarkListA();
+            Bookmark bookmark = TestSampleData.bookmarkSampleA();
 
             UpdateBookmarkRequest request = new UpdateBookmarkRequest(
                 "Updated Title",
@@ -212,7 +212,7 @@ public class BookmarkServiceTest {
             UpdateBookmarkRequest request = new UpdateBookmarkRequest(
                 "Updated Title",
                 99,
-                TestSampleData.bookmarkListA().getStatus(),
+                TestSampleData.bookmarkSampleA().getStatus(),
                 "updated-domain.com",
                 "https://updated-domain.com",
                 4
@@ -243,7 +243,7 @@ public class BookmarkServiceTest {
         void shouldUpdateOnlySelectedFields() {
             // Given
             UUID bookmarkId = UUID.randomUUID();
-            Bookmark bookmark = TestSampleData.bookmarkListA();
+            Bookmark bookmark = TestSampleData.bookmarkSampleA();
 
             String originalDns = bookmark.getDns();
             Integer originalChapter = bookmark.getChapter();
@@ -297,7 +297,7 @@ public class BookmarkServiceTest {
         void shouldUpdateLastClickedTimestamp() {
             // Given
             UUID bookmarkId = UUID.randomUUID();
-            Bookmark bookmark = TestSampleData.bookmarkListA();
+            Bookmark bookmark = TestSampleData.bookmarkSampleA();
 
             Instant originalDate = bookmark.getDateLastClicked();
             Instant beforeUpdate = Instant.now();
