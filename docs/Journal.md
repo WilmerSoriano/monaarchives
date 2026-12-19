@@ -167,3 +167,7 @@ testing is required for both backend and frontend. Which will be next in this pr
 > December 16, 2026 - Quick update
 - Finished and automated Service layer (Only boilerplate). Now moving to Controller layer
 - Automated a base Controller class, requires adjusting before moving to other HTTP request test method
+
+> December 18, 2026 - Quick update.v2
+- Finished Controller layer.
+- Moving to PostgresSQL, Docker, and Repository testing and security.
