@@ -29,7 +29,7 @@ public final class TestSampleData {
             1, 
             BookmarkStatus.READING, 
             "test1", 
-            "www.test1.com", 
+            "https://www.test1.com", 
             1
         );
     }
@@ -40,19 +40,42 @@ public final class TestSampleData {
             1, 
             BookmarkStatus.COMPLETED, 
             "testingdto", 
-            "www.testingdto.com", 
+            "https://www.testingdto.com", 
             3
         );
     }
 
+    public static String invalidCreateBookmarkRequestSampleA(){
+        return """
+            {
+                "title": "",
+                "chapter": 1, 
+                "status": "READING",
+                "dns": "test1.com",
+                "url": "https://www.test1.com",
+                "rating": 1
+            }
+            """;
+    }
+
     // =========== Create Bookmark Request Dto Sample ===========
+    public static CreateBookmarkRequestDto createBookmarkRequestDtoSampleA(){
+        return new CreateBookmarkRequestDto(
+            "Test", 
+            1, 
+            BookmarkStatus.READING, 
+            "test1", 
+            "https://www.test1.com", 
+            1
+        );
+    }
     public static CreateBookmarkRequestDto createBookmarkRequestDtoSampleD(){
         return new CreateBookmarkRequestDto(
             "TestingDto", 
             1, 
             BookmarkStatus.COMPLETED, 
             "testingdto", 
-            "www.testingdto.com", 
+            "https://www.testingdto.com", 
             3
         );
     }
@@ -66,12 +89,12 @@ public final class TestSampleData {
 
         return new Bookmark(
             UUID.randomUUID(),
-            "GitHub",
+            "Test", 
+            1, 
+            BookmarkStatus.READING, 
+            "test1", 
+            "https://www.test1.com", 
             1,
-            BookmarkStatus.READING,
-            "github.com",
-            "https://github.com",
-            5,
             dateCreated,
             dateUpdated,
             dateLastClicked
@@ -128,11 +151,27 @@ public final class TestSampleData {
             1, 
             BookmarkStatus.COMPLETED, 
             "testingdto", 
-            "www.testingdto.com", 
+            "https://www.testingdto.com", 
             3,
             dateCreated,
             dateUpdated,
             dateLastClicked            
+        );
+    }
+
+    // Needed the actual function of Dto to actually convert Sample to Dto (The SpringBoot MockitoBean only simulates convertion but return null.)
+    public static BookmarkDto actualBookmarkDtoMethod(Bookmark bookmark) {
+        return new BookmarkDto(
+            bookmark.getId(),
+            bookmark.getTitle(),
+            bookmark.getChapter(),
+            bookmark.getStatus(),
+            bookmark.getDns(),
+            bookmark.getUrl(),
+            bookmark.getRating(),
+            bookmark.getDateCreated(),
+            bookmark.getDateUpdated(),
+            bookmark.getDateLastClicked()
         );
     }
     
