@@ -4,6 +4,7 @@ import java.time.Instant;
 
 import com.monaarchives.bookmark.domain.CreateBookmarkRequest;
 import com.monaarchives.bookmark.domain.dto.BookmarkDto;
+import com.monaarchives.bookmark.domain.dto.CreateBookmarkRequestDto;
 import com.monaarchives.bookmark.domain.entity.Bookmark;
 import com.monaarchives.bookmark.domain.entity.BookmarkStatus;
 import java.util.UUID;
@@ -33,7 +34,7 @@ public final class TestSampleData {
         );
     }
 
-    public static CreateBookmarkRequest createBookmarkRequestSampleB(){
+    public static CreateBookmarkRequest createBookmarkRequestSampleD(){
         return new CreateBookmarkRequest(
             "TestingDto", 
             1, 
@@ -43,6 +44,19 @@ public final class TestSampleData {
             3
         );
     }
+
+    // =========== Create Bookmark Request Dto Sample ===========
+    public static CreateBookmarkRequestDto createBookmarkRequestDtoSampleD(){
+        return new CreateBookmarkRequestDto(
+            "TestingDto", 
+            1, 
+            BookmarkStatus.COMPLETED, 
+            "testingdto", 
+            "www.testingdto.com", 
+            3
+        );
+    }
+
 
     // =========== Bookmark Sample ===========
     public static Bookmark bookmarkSampleA() {
@@ -122,18 +136,4 @@ public final class TestSampleData {
         );
     }
     
-    public static BookmarkDto createBookmarkDto(Bookmark bookmark) {
-        return new BookmarkDto(
-            bookmark.getId(),
-            bookmark.getTitle(),
-            bookmark.getChapter(),
-            bookmark.getStatus(),
-            bookmark.getDns(),
-            bookmark.getUrl(),
-            bookmark.getRating(),
-            bookmark.getDateCreated(),
-            bookmark.getDateUpdated(),
-            bookmark.getDateLastClicked()
-        );
-    }
 }
