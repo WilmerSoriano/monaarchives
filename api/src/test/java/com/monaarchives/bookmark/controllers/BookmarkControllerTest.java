@@ -1,6 +1,6 @@
 package com.monaarchives.bookmark.controllers;
 
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -125,6 +125,160 @@ public class BookmarkControllerTest {
                 .andExpect(jsonPath("$[0].title").value("Test"));
 
             verify(bookmarkService).listBookmark();
+        }
+    }
+
+    @Nested
+    @DisplayName("Bookmark Not Found Controller")
+    class BookmarkNotFoundTest {
+
+        @Test
+        void shouldReturnNotFoundWhenBookmarkDoesNotExist() throws Exception {
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+
+            UpdateBookmarkRequestDto requestDto = TestSampleData.updateBookmarkRequestDtoSampleD();
+
+            // When
+            when(bookmarkMapper.fromDto(any(UpdateBookmarkRequestDto.class)))
+                .thenReturn(TestSampleData.updateBookmarkRequestSampleD());
+
+            when(bookmarkService.updateBookmark(
+                    eq(bookmarkId),
+                    any(UpdateBookmarkRequest.class)))
+                .thenThrow(new BookmarkNotFoundExeception(bookmarkId));
+
+            // Then
+            mockMvc.perform(put("/api/v1/bookmarks/{bookmarkId}", bookmarkId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(requestDto)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").exists())
+                .andExpect(jsonPath("$.error")
+                    .value("Bookmark with ID " + bookmarkId + " not found"));
+
+            verify(bookmarkService).updateBookmark(
+                eq(bookmarkId),
+                any(UpdateBookmarkRequest.class)
+            );
+        }
+    }
+
+    @Nested
+    @DisplayName("Update Bookmark Controller")
+    class UpdateBookmarkTest {
+
+        @Test
+        void shouldUpdateBookmarkSuccessfully() throws Exception {
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+
+            Bookmark bookmark = TestSampleData.bookmarkSampleD();
+            BookmarkDto bookmarkDto = TestSampleData.actualBookmarkDtoMethod(bookmark);
+
+            UpdateBookmarkRequestDto requestDto = TestSampleData.updateBookmarkRequestDtoSampleD();
+            UpdateBookmarkRequest request = TestSampleData.updateBookmarkRequestSampleD();
+            
+            // When
+            when(bookmarkMapper.fromDto(any(UpdateBookmarkRequestDto.class)))
+                .thenReturn(request);
+
+            when(bookmarkService.updateBookmark(bookmarkId, request))
+                .thenReturn(bookmark);
+
+            when(bookmarkMapper.toDto(bookmark))
+                .thenReturn(bookmarkDto);
+
+            // Then
+            mockMvc.perform(put("/api/v1/bookmarks/{bookmarkId}", bookmarkId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(requestDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").exists());
+
+            verify(bookmarkService).updateBookmark(bookmarkId, request);
+        }
+    }
+
+    @Nested
+    @DisplayName("Patch Bookmark Controller")
+    class PatchBookmarkTest {
+
+        @Test
+        void shouldPatchBookmarkSuccessfully() throws Exception {
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+
+            Bookmark bookmark = TestSampleData.bookmarkSampleD();
+            BookmarkDto bookmarkDto = TestSampleData.actualBookmarkDtoMethod(bookmark);
+
+            PatchBookmarkRequestDto requestDto = TestSampleData.patchBookmarkRequestDtoSampleD();
+            PatchBookmarkRequest request = TestSampleData.patchBookmarkRequestSampleD();
+            
+            // When
+            when(bookmarkMapper.fromDto(any(PatchBookmarkRequestDto.class)))
+                .thenReturn(request);
+
+            when(bookmarkService.patchBookmark(bookmarkId, request))
+                .thenReturn(bookmark);
+
+            when(bookmarkMapper.toDto(bookmark))
+                .thenReturn(bookmarkDto);
+
+            // Then
+            mockMvc.perform(patch("/api/v1/bookmarks/{bookmarkId}", bookmarkId)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(requestDto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("TestingDto"))
+                .andExpect(jsonPath("$.id").value(bookmark.getId().toString()));
+
+            verify(bookmarkMapper).fromDto(any(PatchBookmarkRequestDto.class));
+            verify(bookmarkService).patchBookmark(bookmarkId, request);
+            verify(bookmarkMapper).toDto(bookmark);
+        }
+
+        @Test
+        void shouldUpdateLastClickedDateSuccessfully() throws Exception {
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+
+            Bookmark bookmark = TestSampleData.bookmarkSampleD();
+            BookmarkDto bookmarkDto = TestSampleData.actualBookmarkDtoMethod(bookmark);
+            
+            //When
+            when(bookmarkService.patchVisitedBookmark(bookmarkId))
+                .thenReturn(bookmark);
+
+            when(bookmarkMapper.toDto(bookmark))
+                .thenReturn(bookmarkDto);
+
+            // Then
+            mockMvc.perform(patch("/api/v1/bookmarks/{bookmarkId}/visit", bookmarkId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(bookmark.getId().toString()))
+                .andExpect(jsonPath("$.dateLastClicked").exists());
+
+            verify(bookmarkService).patchVisitedBookmark(bookmarkId);
+            verify(bookmarkMapper).toDto(bookmark);
+        }
+    }
+
+    @Nested
+    @DisplayName("Delete Bookmark Controller")
+    class DeleteBookmarkTest {
+
+        @Test
+        void shouldDeleteBookmarkSuccessfully() throws Exception {
+            // Given
+            UUID bookmarkId = UUID.randomUUID();
+
+            // When / Then
+            mockMvc.perform(delete("/api/v1/bookmarks/{bookmarkId}", bookmarkId))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
+
+            verify(bookmarkService).deleteBookmark(bookmarkId);
         }
     }
 }
