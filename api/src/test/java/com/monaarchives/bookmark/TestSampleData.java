@@ -3,8 +3,12 @@ package com.monaarchives.bookmark;
 import java.time.Instant;
 
 import com.monaarchives.bookmark.domain.CreateBookmarkRequest;
+import com.monaarchives.bookmark.domain.PatchBookmarkRequest;
+import com.monaarchives.bookmark.domain.UpdateBookmarkRequest;
 import com.monaarchives.bookmark.domain.dto.BookmarkDto;
 import com.monaarchives.bookmark.domain.dto.CreateBookmarkRequestDto;
+import com.monaarchives.bookmark.domain.dto.PatchBookmarkRequestDto;
+import com.monaarchives.bookmark.domain.dto.UpdateBookmarkRequestDto;
 import com.monaarchives.bookmark.domain.entity.Bookmark;
 import com.monaarchives.bookmark.domain.entity.BookmarkStatus;
 import java.util.UUID;
@@ -22,7 +26,7 @@ public final class TestSampleData {
         return Instant.now().minusSeconds(randomSeconds);
     }
 
-    // =========== CreateBookmarkRequest ===========
+    // =========== Create Bookmark Request Sample ===========
     public static CreateBookmarkRequest createBookmarkRequestSampleA(){
         return new CreateBookmarkRequest(
             "Test", 
@@ -58,6 +62,30 @@ public final class TestSampleData {
             """;
     }
 
+    // =========== Update Bookmark Request Sample ===========
+    public static UpdateBookmarkRequest updateBookmarkRequestSampleD(){
+        return new UpdateBookmarkRequest(
+                    "Updated Title",
+                    10,
+                    BookmarkStatus.AXED,
+                    "updated.com",
+                    "https://updated.com",
+                    4
+                );
+    }
+
+    // =========== Patch Bookmark Request Sample ===========
+    public static PatchBookmarkRequest patchBookmarkRequestSampleD() {
+        return new PatchBookmarkRequest(
+            "Patched Title",
+            null,
+            null,
+            null,
+            null,
+            null
+        );
+    }
+
     // =========== Create Bookmark Request Dto Sample ===========
     public static CreateBookmarkRequestDto createBookmarkRequestDtoSampleA(){
         return new CreateBookmarkRequestDto(
@@ -69,6 +97,7 @@ public final class TestSampleData {
             1
         );
     }
+
     public static CreateBookmarkRequestDto createBookmarkRequestDtoSampleD(){
         return new CreateBookmarkRequestDto(
             "TestingDto", 
@@ -80,7 +109,30 @@ public final class TestSampleData {
         );
     }
 
+    // =========== Update Bookmark Request Dto Sample ===========
+    public static UpdateBookmarkRequestDto updateBookmarkRequestDtoSampleD(){
+        return new UpdateBookmarkRequestDto(
+                    "Updated Title",
+                    10,
+                    BookmarkStatus.AXED,
+                    "updated.com",
+                    "https://updated.com",
+                    4
+                );
+    }
 
+    // =========== Patch Bookmark Request Dto Sample ===========
+    public static PatchBookmarkRequestDto patchBookmarkRequestDtoSampleD() {
+        return new PatchBookmarkRequestDto(
+            "Patched Title",
+            null,
+            null,
+            null,
+            null,
+            null
+        );
+    }
+    
     // =========== Bookmark Sample ===========
     public static Bookmark bookmarkSampleA() {
         Instant dateCreated = randomInstantDate();
