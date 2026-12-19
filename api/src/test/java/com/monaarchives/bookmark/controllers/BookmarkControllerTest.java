@@ -5,9 +5,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 
 import com.monaarchives.bookmark.TestSampleData;
 import com.monaarchives.bookmark.controller.BookmarkController;
@@ -15,8 +13,8 @@ import com.monaarchives.bookmark.domain.CreateBookmarkRequest;
 import com.monaarchives.bookmark.domain.dto.*;
 import com.monaarchives.bookmark.domain.entity.Bookmark;
 import com.monaarchives.bookmark.domain.entity.BookmarkStatus;
-import com.monaarchives.bookmark.exception.BookmarkNotFoundExeception;
 import com.monaarchives.bookmark.mapper.BookmarkMapper;
+import com.monaarchives.bookmark.mapper.impl.BookmarkMapperImpl;
 import com.monaarchives.bookmark.service.BookmarkService;
 
 import tools.jackson.databind.ObjectMapper;
@@ -34,10 +32,10 @@ public class BookmarkControllerTest {
 
 
     @Autowired
-    private MockMvc mockMvc;
+    private MockMvc mockMvc; // Send simulated HTTP request
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private ObjectMapper objectMapper; // Converts Java Object to & from JSON
 
     @MockitoBean
     private BookmarkService bookmarkService;
@@ -45,56 +43,44 @@ public class BookmarkControllerTest {
     @MockitoBean
     private BookmarkMapper bookmarkMapper;
 
+    @MockitoBean
+    private BookmarkMapperImpl bookmarkMapperImpl;
+
     @Test
     void shouldCreateBookmarkSuccessfully() throws Exception {
         // Given
-        Bookmark bookmark = TestSampleData.bookmarkListA();
-        BookmarkDto bookmarkDto = TestSampleData.createSampleBookmarkDto(bookmark);
 
-        CreateBookmarkRequestDto requestDto =
-            new CreateBookmarkRequestDto(
-                "GitHub",
-                1,
-                BookmarkStatus.READING,
-                "github.com",
-                "https://github.com",
-                5
-            );
-
-        CreateBookmarkRequest request =
-            new CreateBookmarkRequest(
-                "GitHub",
-                1,
-                BookmarkStatus.READING,
-                "github.com",
-                "https://github.com",
-                5
-            );
-
+        // Test a normal bookmark to bookmarkDto 
+        Bookmark bookmarkD = TestSampleData.bookmarkSampleD();
+        BookmarkDto bookmarkDto = bookmarkMapperImpl.toDto(bookmarkD);
+        CreateBookmarkRequestDto requestDtoSampleD = TestSampleData.createBookmarkRequestDtoSampleD();
+        CreateBookmarkRequest requestSampleD = TestSampleData.createBookmarkRequestSampleD();
+        
+        // When
         when(bookmarkMapper.fromDto(any(CreateBookmarkRequestDto.class)))
-            .thenReturn(request);
+            .thenReturn(requestSampleD);
 
-        when(bookmarkService.createBookmark(request))
-            .thenReturn(bookmark);
+        when(bookmarkService.createBookmark(requestSampleD))
+            .thenReturn(bookmarkD);
 
-        when(bookmarkMapper.toDto(bookmark))
+        when(bookmarkMapper.toDto(bookmarkD))
             .thenReturn(bookmarkDto);
-
-        // When / Then
+ 
+        // Then
         mockMvc.perform(post("/api/v1/bookmarks")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(requestDto)))
-            .andExpect(status().isCreated())
-            .andExpect(jsonPath("$.title").value("GitHub"))
-            .andExpect(jsonPath("$.dns").value("github.com"));
+                .contentType(MediaType.APPLICATION_JSON) // It's JSON
+                .content(objectMapper.writeValueAsString(requestDtoSampleD)))
+            .andExpect(status().isCreated()) // Http status
+            .andExpect(jsonPath("$.title").value("TestingDto"))
+            .andExpect(jsonPath("$.dns").value("www.testingdto.com"));
 
-        verify(bookmarkService).createBookmark(request);
+        verify(bookmarkService).createBookmark(requestSampleD);
     }
 
     @Test
     void shouldListBookmarksSuccessfully() throws Exception {
         // Given
-        Bookmark bookmark = TestSampleData.bookmarkListA();
+        Bookmark bookmark = TestSampleData.bookmarkSampleA();
         BookmarkDto bookmarkDto = TestSampleData.createSampleBookmarkDto(bookmark);
 
         when(bookmarkService.listBookmark())
