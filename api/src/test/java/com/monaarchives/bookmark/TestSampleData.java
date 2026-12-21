@@ -211,6 +211,24 @@ public final class TestSampleData {
         );
     }
 
+    // No ID, Database should provide
+    public static Bookmark bookmarkSampleE(){
+        Instant currentTime = Instant.now();
+
+        return new Bookmark(
+            null,
+            "Repository Test",
+            10,
+            BookmarkStatus.READING,
+            "repositorytest.com",
+            "https://repositorytest.com",
+            4,
+            currentTime,
+            currentTime,
+            currentTime
+        );
+    }
+
     // Needed the actual function of Dto to actually convert Sample to Dto (The SpringBoot MockitoBean only simulates convertion but return null.)
     public static BookmarkDto actualBookmarkDtoMethod(Bookmark bookmark) {
         return new BookmarkDto(
