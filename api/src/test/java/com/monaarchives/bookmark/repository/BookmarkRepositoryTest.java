@@ -51,6 +51,10 @@ class BookmarkRepositoryTest {
         Bookmark bookmarkA = TestSampleData.bookmarkSampleA();
         Bookmark bookmarkB = TestSampleData.bookmarkSampleB();
 
+        // Our database is providing ID, otherwise it would reject
+        bookmarkA.setId(null);
+        bookmarkB.setId(null);
+
         bookmarkRepository.save(bookmarkA);
         bookmarkRepository.save(bookmarkB);
 
@@ -83,6 +87,7 @@ class BookmarkRepositoryTest {
     void shouldDeleteBookmarkSuccessfully() {
         // Given
         Bookmark bookmark = TestSampleData.bookmarkSampleA();
+        bookmark.setId(null);
         Bookmark savedBookmark = bookmarkRepository.saveAndFlush(bookmark);
 
         // When
@@ -102,6 +107,9 @@ class BookmarkRepositoryTest {
         // Given
         Bookmark olderBookmark = TestSampleData.bookmarkSampleA();
         Bookmark newerBookmark = TestSampleData.bookmarkSampleB();
+
+        olderBookmark.setId(null);
+        newerBookmark.setId(null);
 
         Instant olderDate = Instant.parse("2025-01-01T10:00:00Z");
         Instant newerDate = Instant.parse("2025-02-01T10:00:00Z");
