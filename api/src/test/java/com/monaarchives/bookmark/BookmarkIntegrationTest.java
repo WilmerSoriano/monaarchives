@@ -1,10 +1,16 @@
 
 package com.monaarchives.bookmark;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.util.UUID;
+
+import com.monaarchives.bookmark.domain.dto.BookmarkDto;
 import com.monaarchives.bookmark.domain.dto.CreateBookmarkRequestDto;
+import com.monaarchives.bookmark.domain.dto.UpdateBookmarkRequestDto;
+import com.monaarchives.bookmark.domain.entity.Bookmark;
+import com.monaarchives.bookmark.domain.entity.BookmarkStatus;
 import com.monaarchives.bookmark.repository.BookmarkRepository;
 
 import tools.jackson.databind.ObjectMapper;
@@ -18,7 +24,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /*
     This integration test will test all aspect of our code at once.
@@ -79,5 +84,44 @@ class BookmarkIntegrationTest {
             .andExpect(jsonPath("$.length()").value(1))
             .andExpect(jsonPath("$[0].title").value("TestingDto"))
             .andExpect(jsonPath("$[0].dns").value("testingdto"));
+    }
+
+    @Test
+    @DisplayName("Should update an existing bookmark in PostgreSQL")
+    void shouldUpdateBookmarkSuccessfully() throws Exception {
+        // Given
+        CreateBookmarkRequestDto createRequest = TestSampleData.createBookmarkRequestDtoSampleD();
+
+        String response = mockMvc.perform(post("/api/v1/bookmarks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createRequest)))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+        BookmarkDto createdBookmark = objectMapper.readValue(response, BookmarkDto.class);
+
+        UUID bookmarkId = createdBookmark.id();
+
+        UpdateBookmarkRequestDto updateRequest =
+            TestSampleData.updateBookmarkRequestDtoSampleD();
+
+        // When
+        mockMvc.perform(put("/api/v1/bookmarks/{bookmarkId}", bookmarkId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(updateRequest)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(bookmarkId.toString()))
+            .andExpect(jsonPath("$.title").value("Updated Title"))
+            .andExpect(jsonPath("$.chapter").value(10))
+            .andExpect(jsonPath("$.dns").value("updated.com"));
+
+        // Then
+        Bookmark updatedBookmark = bookmarkRepository.findById(bookmarkId).orElseThrow();
+
+        assertEquals("Updated Title", updatedBookmark.getTitle());
+        assertEquals(10, updatedBookmark.getChapter());
+        assertEquals(BookmarkStatus.AXED, updatedBookmark.getStatus());
     }
 }
