@@ -26,6 +26,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 /*
     This integration test will test all aspect of our code at once.
@@ -198,5 +200,32 @@ class BookmarkIntegrationTest {
         assertTrue(visitedBookmark.getDateLastClicked().isAfter(originalDateLastClicked));
 
         assertEquals("TestingDto", visitedBookmark.getTitle());
+    }
+
+    @Test
+    @DisplayName("Should delete an existing bookmark from PostgreSQL")
+    void shouldDeleteBookmarkSuccessfully() throws Exception {
+        // Given
+        CreateBookmarkRequestDto createRequest = TestSampleData.createBookmarkRequestDtoSampleD();
+
+        String response = mockMvc.perform(post("/api/v1/bookmarks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createRequest)))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+        BookmarkDto createdBookmark = objectMapper.readValue(response, BookmarkDto.class);
+
+        UUID bookmarkId = createdBookmark.id();
+
+        // When
+        mockMvc.perform(delete("/api/v1/bookmarks/{bookmarkId}", bookmarkId))
+            .andExpect(status().isNoContent())
+            .andExpect(content().string(""));
+
+        // Then
+        assertTrue(bookmarkRepository.findById(bookmarkId).isEmpty());
     }
 }
