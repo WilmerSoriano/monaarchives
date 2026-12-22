@@ -26,7 +26,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 /*
     This integration test will test all aspect of our code at once.
@@ -238,5 +237,17 @@ class BookmarkIntegrationTest {
             .andExpect(jsonPath("$.error").exists());
     }
 
-    
+    @Test
+    @DisplayName("Should return 404 when updating a nonexistent bookmark")
+    void shouldReturnNotFoundForNonexistentBookmark() throws Exception {
+        UUID nonexistentId = UUID.randomUUID();
+
+        mockMvc.perform(put("/api/v1/bookmarks/{bookmarkId}", nonexistentId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(
+                    TestSampleData.updateBookmarkRequestDtoSampleD())))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.error").value(
+                "Bookmark with ID " + nonexistentId + " not found"));
+    }
 }
