@@ -1,9 +1,11 @@
 
 package com.monaarchives.bookmark;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import com.monaarchives.bookmark.domain.dto.BookmarkDto;
@@ -24,8 +26,6 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 
 /*
     This integration test will test all aspect of our code at once.
@@ -164,5 +164,39 @@ class BookmarkIntegrationTest {
         assertEquals("testingdto", patchedBookmark.getDns());
         assertEquals("https://www.testingdto.com", patchedBookmark.getUrl());
         assertEquals(3, patchedBookmark.getRating());
+    }
+
+    @Test
+    @DisplayName("Should update last clicked date in PostgreSQL")
+    void shouldUpdateLastClickedDateSuccessfully() throws Exception {
+        // Given
+        CreateBookmarkRequestDto createRequest = TestSampleData.createBookmarkRequestDtoSampleD();
+
+        String response = mockMvc.perform(post("/api/v1/bookmarks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(createRequest)))
+            .andExpect(status().isCreated())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+        BookmarkDto createdBookmark = objectMapper.readValue(response, BookmarkDto.class);
+
+        UUID bookmarkId = createdBookmark.id();
+        Instant originalDateLastClicked = createdBookmark.dateLastClicked();
+
+        // When
+        mockMvc.perform(patch(
+                "/api/v1/bookmarks/{bookmarkId}/visit", bookmarkId))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(bookmarkId.toString()))
+            .andExpect(jsonPath("$.dateLastClicked").exists());
+
+        // Then
+        Bookmark visitedBookmark = bookmarkRepository.findById(bookmarkId).orElseThrow();
+
+        assertTrue(visitedBookmark.getDateLastClicked().isAfter(originalDateLastClicked));
+
+        assertEquals("TestingDto", visitedBookmark.getTitle());
     }
 }
