@@ -26,8 +26,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 /*
     This integration test will test all aspect of our code at once.
@@ -228,4 +227,16 @@ class BookmarkIntegrationTest {
         // Then
         assertTrue(bookmarkRepository.findById(bookmarkId).isEmpty());
     }
+
+    @Test
+    @DisplayName("Should return 400 when creating a bookmark with invalid data")
+    void shouldRejectInvalidCreateBookmarkRequest() throws Exception {
+        mockMvc.perform(post("/api/v1/bookmarks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(TestSampleData.invalidCreateBookmarkRequestSampleA()))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").exists());
+    }
+
+    
 }
