@@ -18,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /*
     This integration test will test all aspect of our code at once.
@@ -64,15 +65,15 @@ class BookmarkIntegrationTest {
     @DisplayName("Should retrieve all bookmarks from PostgreSQL")
     void shouldRetrieveAllBookmarksSuccessfully() throws Exception {
         // Given
-        CreateBookmarkRequestDto requestDto =
-            TestSampleData.createBookmarkRequestDtoSampleD();
+        CreateBookmarkRequestDto requestDto = TestSampleData.createBookmarkRequestDtoSampleD();
 
+        // When
         mockMvc.perform(post("/api/v1/bookmarks")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(requestDto)))
             .andExpect(status().isCreated());
 
-        // When / Then
+        // Then
         mockMvc.perform(get("/api/v1/bookmarks"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1))
