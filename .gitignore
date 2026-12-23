@@ -37,3 +37,6 @@ node_modules/
 
 ### Production build ###
 dist/
+
+### Layer 1 Secure project ###
+.env
