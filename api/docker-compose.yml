@@ -1,14 +1,14 @@
 
-name: testdb
+name: api_database
 services:
   postgres:
     image: postgres:17
     environment:
-      - POSTGRES_DB=mydb
-      - POSTGRES_PASSWORD=mypass
-      - POSTGRES_USER=myuser
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required} # The :? syntax makes Compose fail if a required environment variable is missing
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432" # A lookback address was added, to prevent other computers from connecting directly to my PostgreSQL database through same network
     volumes:
       - postgres_data:/var/lib/postgresql # Volume makes data persistent when composed down.
 
