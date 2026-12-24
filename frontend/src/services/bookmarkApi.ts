@@ -4,7 +4,11 @@
 */
 import type { Bookmark, BookmarkFormData } from "../types/bookmark";
 
-const API_URL =  "http://localhost:8080/api/v1/bookmarks"; // To be changed for security reason.
+const API_URL = import.meta.env.VITE_API_URL;
+
+if (!API_URL) {
+    throw new Error("VITE_API_URL is not configured");
+}
 
 async function apiRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     // Determines the type of request user asked.
