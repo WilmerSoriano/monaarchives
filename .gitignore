@@ -40,3 +40,5 @@ dist/
 
 ### Layer 1 Secure project ###
 .env
+.env.development
+.env.production
