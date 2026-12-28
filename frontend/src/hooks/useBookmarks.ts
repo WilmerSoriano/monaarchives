@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+/*import { useEffect, useState } from "react";
 import type { Bookmark, BookmarkFormData } from "../types/bookmark";
 import {
   getBookmarks,
@@ -103,4 +103,113 @@ export function useBookmarks() {
 
   // Exposes bookmark data and its management functions to components that use this hook.
   return { bookmarks, loading, error, addBookmark, updateBookmark, deleteBookmark, markVisited };
+}
+*/
+
+// Removes any API usage
+import { useState } from "react";
+import type { Bookmark, BookmarkFormData } from "../types/bookmark";
+import { sampleBookmarks } from "../data/sampleBookmarks";
+
+export function useBookmarks() {
+  // Initializes the demo with a fresh copy of the sample bookmarks.
+  const [bookmarks, setBookmarks] = useState<Bookmark[]>(
+    () => structuredClone(sampleBookmarks)
+  );
+
+  // The demo does not need to load data from an API.
+  const loading = false;
+  const [error, setError] = useState<string | null>(null);
+
+  // Creates a temporary bookmark in React state.
+  const addBookmark = async (data: BookmarkFormData) => {
+    const now = new Date().toISOString();
+
+    const newBookmark: Bookmark = {
+      id: crypto.randomUUID(),
+      ...data,
+      dateCreated: now,
+      dateUpdated: now,
+      dateLastClicked: now,
+    };
+
+    setBookmarks((current) => [...current, newBookmark]);
+    setError(null);
+
+    return newBookmark;
+  };
+
+  // Updates an existing bookmark while preserving its creation date.
+  const updateBookmark = async (id: string, data: BookmarkFormData) => {
+    const existingBookmark = bookmarks.find(
+      (bookmark) => bookmark.id === id
+    );
+
+    if (!existingBookmark) {
+      const message = "Bookmark not found.";
+      setError(message);
+      throw new Error(message);
+    }
+
+    const updatedBookmark: Bookmark = {
+      ...existingBookmark,
+      ...data,
+      dateUpdated: new Date().toISOString(),
+    };
+
+    setBookmarks((current) =>
+      current.map((bookmark) =>
+        bookmark.id === id ? updatedBookmark : bookmark
+      )
+    );
+
+    setError(null);
+    return updatedBookmark;
+  };
+
+  // Removes a bookmark from the current demo session.
+  const deleteBookmark = async (id: string) => {
+    setBookmarks((current) =>
+      current.filter((bookmark) => bookmark.id !== id)
+    );
+
+    setError(null);
+  };
+
+  // Updates the last-visited timestamp for a bookmark.
+  const markVisited = async (id: string) => {
+    const updatedBookmark = bookmarks.find(
+      (bookmark) => bookmark.id === id
+    );
+
+    if (!updatedBookmark) {
+      const message = "Bookmark not found.";
+      setError(message);
+      throw new Error(message);
+    }
+
+    const result: Bookmark = {
+      ...updatedBookmark,
+      dateLastClicked: new Date().toISOString(),
+    };
+
+    setBookmarks((current) =>
+      current.map((bookmark) =>
+        bookmark.id === id ? result : bookmark
+      )
+    );
+
+    setError(null);
+    return result;
+  };
+
+  return {
+    bookmarks,
+    loading,
+    error,
+    addBookmark,
+    updateBookmark,
+    deleteBookmark,
+    markVisited,
+  };
 }

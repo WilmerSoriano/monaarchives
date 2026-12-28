@@ -114,3 +114,29 @@
     transform: none;
   }
 }
+
+
+
+
+/*DEMO WARNING SIGN!!!*/
+.demo-notice {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid red;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.demo-notice p {
+  margin: 4px 0;
+}
+
+.demo-notice a {
+  color: lightblue;
+  text-decoration: underline;
+}
+
+.demo-notice a:hover {
+  color: #add8e6;
+}

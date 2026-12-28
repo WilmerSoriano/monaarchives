@@ -1,5 +1,3 @@
-
-
 import { useMemo, useState } from "react";
 import type { Bookmark, BookmarkFormData } from "./types/bookmark";
 import { useBookmarks } from "./hooks/useBookmarks";
@@ -151,8 +149,25 @@ function App() {
   // Renders the main application layout and connects the shared state to each UI component.
   return (
     <main className="page">
-      <Header />
+        <section className="demo-notice" aria-label="Demo information">
+          <p>
+            <strong>Interactive Demo</strong> — Changes are temporary and reset
+            when you refresh the page.
+          </p>
 
+          <p>
+            Interested in the development? Check out my GitHub: {" "}
+            <a
+              href="https://github.com/WilmerSoriano/monaarchives"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View the project on GitHub
+            </a>
+            .
+          </p>
+        </section>
+      <Header />
       <Toolbar
         search={filters.search}
         onSearchChange={filters.setSearch}
