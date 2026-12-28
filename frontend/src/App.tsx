@@ -156,7 +156,7 @@ function App() {
           </p>
 
           <p>
-            Interested in the development? Check out my GitHub: {" "}
+            Interested in the development?{" "}
             <a
               href="https://github.com/WilmerSoriano/monaarchives"
               target="_blank"
