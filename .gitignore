@@ -34,6 +34,7 @@ build/
 
 ### Node Module Dependencies ###
 node_modules/
+tsconfig.tsbuildinfo
 
 ### Production build ###
 dist/
