@@ -165,8 +165,57 @@
 				<artifactId>maven-surefire-plugin</artifactId>
 				<version>3.5.4</version>
 					<configuration>
-						<argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+						<argLine>
+							@{jacocoArgLine} -javaagent:${org.mockito:mockito-core:jar}
+						</argLine>
 					</configuration>
+			</plugin>
+
+			<!-- JaCoCo Code Coverage -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.12</version>
+
+				<configuration>
+					<propertyName>jacocoArgLine</propertyName>
+				</configuration>
+
+				<executions>
+					<!-- Attach JaCoCo agent before tests -->
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+
+					<!-- Generate coverage report -->
+					<execution>
+						<id>generate-report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!--This would also generate a HTML summary report from JaCoCo -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-report-plugin</artifactId>
+				<version>3.5.4</version>
+
+				<executions>
+					<execution>
+						<id>generate-junit-report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report-only</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 
 		</plugins>
